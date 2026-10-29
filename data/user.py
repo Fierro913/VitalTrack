@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from enums.Diabetes_type import DiabetesType
 from models.user import UserBase, CreateUser, UpdateUser
 
 DATA_BASE = Path(__file__).resolve().parent.parent / "user.csv"
@@ -22,6 +23,10 @@ def get_active_users() -> list[UserBase]:
 
 def get_user(user_id: str) -> UserBase | None:
     return next((u for u in get_active_users() if u.id == user_id), None)
+
+
+def get_users_by_diabetes_type(diabetes_type: DiabetesType) -> list[UserBase]:
+    return [u for u in get_active_users() if u.diabetes_type == diabetes_type]
 
 
 def create_user(new_user: CreateUser) -> UserBase:

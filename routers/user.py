@@ -1,6 +1,7 @@
 from fastapi import APIRouter, status, HTTPException
 from models.user import UserBase, CreateUser, UpdateUser
-from data.user import create_user, get_active_users, get_user, update_user, delete_user
+from enums.Diabetes_type import DiabetesType
+from data.user import create_user, get_active_users, get_user, get_users_by_diabetes_type, update_user, delete_user
 
 router = APIRouter()
 
@@ -21,6 +22,17 @@ def show_all_users():
     users = get_active_users()
     if not users:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No users found")
+    return users
+
+
+@router.get("/diabetes/{diabetes_type}", status_code=status.HTTP_200_OK, response_model=list[UserBase])
+def show_users_by_diabetes_type(diabetes_type: DiabetesType):
+    '''
+    Show all users with a diabetes type
+    '''
+    users = get_users_by_diabetes_type(diabetes_type)
+    if not users:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No users found for this diabetes type")
     return users
 
 
