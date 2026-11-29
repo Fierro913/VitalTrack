@@ -11,6 +11,8 @@ def create_user_endpoint(new_user: CreateUser):
     '''
     Create a new user in the platform
     '''
+    if any(u.id_number == new_user.id_number for u in get_active_users()):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists")
     return create_user(new_user)
 
 

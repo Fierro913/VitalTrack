@@ -23,6 +23,8 @@ def show_all_foods():
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=list[Food])
 def show_foods_by_user(user_id: str):
+    if get_user(user_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     foods = get_foods_by_user(user_id)
     if not foods:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No foods found for this user")
