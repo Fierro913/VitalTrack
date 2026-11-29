@@ -13,7 +13,7 @@ def check_references(data):
     if get_user(data.user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     if data.comida_id is not None:
-        if not any(f.id == data.comida_id for f in get_active_foods()):
+        if not any(f.id == data.comida_id and f.user_id == data.user_id for f in get_active_foods()):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Food not found")
 
 
@@ -33,6 +33,8 @@ def show_all_registers():
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=list[Register])
 def show_registers_by_user(user_id: str):
+    if get_user(user_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     registers = get_registers_by_user(user_id)
     if not registers:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No registers found for this user")
