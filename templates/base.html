@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <title>{{ title }} | {{ app_name }}</title>
+</head>
+<body>
+
+{% include "partial/navbar.html" %}
+
+{% block hero %}{% endblock %}
+
+<main class="section">
+  <div class="container">
+    {% set messages = {"created": "Registro creado correctamente.", "updated": "Registro actualizado correctamente.", "deleted": "Registro eliminado correctamente."} %}
+    {% set msg = request.query_params.get("msg") %}
+    {% if msg in messages %}
+    <div class="notification is-success is-light">
+      <button class="delete" type="button" aria-label="Cerrar" onclick="this.parentNode.remove()"></button>
+      {{ messages[msg] }}
+    </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </div>
+</main>
+
+{% include "partial/footer.html" %}
+<script src="/static/js/navbar.js" defer></script>
+</body>
+</html>
