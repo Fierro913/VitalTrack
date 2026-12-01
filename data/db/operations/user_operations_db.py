@@ -42,7 +42,6 @@ def update_user_db(session: Session, user_id: int, data: UpdateUser) -> User | N
     user.name = data.name
     user.email = data.email
     user.diabetes_type = data.diabetes_type
-    user.image_url = data.image_url
     session.add(user)
     session.commit()
     session.refresh(user)
