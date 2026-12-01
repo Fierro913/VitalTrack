@@ -7,7 +7,7 @@ from enums.day_moment import Moment
 class RegisterBase(SQLModel):
     user_id: int = Field(foreign_key="users.id")
     date: NaiveDatetime
-    glucose_mg_dl: float = Field(gt=0, le=1000)
+    glucose_mg_dl: float = Field(gt=0, le=500)
     moment: Moment
     comida_id: Optional[int] = Field(default=None, foreign_key="foods.id")
     notes: str
