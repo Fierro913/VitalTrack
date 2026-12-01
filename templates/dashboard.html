@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title">Dashboard</h1>
+<p class="subtitle">Resumen de las mediciones de glucosa de los usuarios activos.</p>
+
+<div class="columns is-multiline">
+  <div class="column is-3">
+    <div class="box stat-box">
+      <p class="title">{{ summary.users }}</p>
+      <p class="subtitle is-6">Usuarios activos</p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box stat-box">
+      <p class="title">{{ summary.registers }}</p>
+      <p class="subtitle is-6">Mediciones</p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box stat-box">
+      <p class="title">{% if summary.average is not none %}{{ summary.average }}{% else %}—{% endif %}</p>
+      <p class="subtitle is-6">Glucosa promedio (mg/dL)</p>
+    </div>
+  </div>
+  <div class="column is-3">
+    <div class="box stat-box">
+      <p class="title">{% if summary.in_range is not none %}{{ summary.in_range }}%{% else %}—{% endif %}</p>
+      <p class="subtitle is-6">En rango (70-180)</p>
+    </div>
+  </div>
+</div>
+
+{% if not summary.registers %}
+<div class="notification is-light">Aún no hay mediciones para mostrar. Registra algunas desde <a href="/glucose/new">Nueva medición</a>.</div>
+{% else %}
+
+<div class="columns">
+  <div class="column is-7">
+    <div class="box">
+      <h2 class="title is-5">Glucosa promedio por usuario</h2>
+      <div style="position: relative; height: 300px;"><canvas id="chartUsers"></canvas></div>
+    </div>
+  </div>
+  <div class="column is-5">
+    <div class="box">
+      <h2 class="title is-5">Mediciones por nivel</h2>
+      <div style="position: relative; height: 300px;"><canvas id="chartLevels"></canvas></div>
+      <p class="help mt-2">Referencia: menos de 70 baja, de 70 a 180 en rango, más de 180 alta.</p>
+    </div>
+  </div>
+</div>
+
+<div class="columns">
+  <div class="column is-5">
+    <div class="box">
+      <h2 class="title is-5">Glucosa promedio por momento</h2>
+      <div style="position: relative; height: 300px;"><canvas id="chartMoments"></canvas></div>
+    </div>
+  </div>
+  <div class="column is-7">
+    <div class="box">
+      <div class="level">
+        <div class="level-left"><h2 class="title is-5">Evolución de {{ selected_user.name }}</h2></div>
+        <div class="level-right">
+          <form method="get" action="/dashboard">
+            <div class="select is-small">
+              <select name="user_id" aria-label="Usuario" onchange="this.form.submit()">
+                {% for u in users %}
+                <option value="{{ u.id }}" {% if u.id == selected_user.id %}selected{% endif %}>{{ u.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div style="position: relative; height: 300px;"><canvas id="chartTimeline"></canvas></div>
+      <p class="help mt-2">Últimas 30 mediciones. Las líneas punteadas marcan 70 y 180 mg/dL.</p>
+    </div>
+  </div>
+</div>
+
+<div class="box">
+  <h2 class="title is-5">Hallazgo: comida y glucosa después de comer</h2>
+  {% if finding %}
+  <p class="mb-4">
+    Con {{ finding.n }} mediciones tomadas después de comer, la relación entre los carbohidratos de la comida
+    y la glucosa es <strong>{{ finding.strength }} y {{ finding.direction }}</strong> (correlación {{ finding.r }}).
+    {% if finding.direction == "positiva" %}En general, las comidas con más carbohidratos se asocian a una glucosa más alta.{% else %}En estos datos, las comidas con más carbohidratos no se asocian a una glucosa más alta.{% endif %}
+  </p>
+  <div class="columns">
+    <div class="column is-7">
+      <div style="position: relative; height: 300px;"><canvas id="chartScatter"></canvas></div>
+    </div>
+    <div class="column is-5">
+      <p class="has-text-weight-semibold mb-2">Comidas con la glucosa más alta después de comer</p>
+      <div class="table-container">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>Comida</th><th>Carb. (g)</th><th>Glucosa</th><th>Veces</th></tr></thead>
+          <tbody>
+            {% for f in top_foods %}
+            <tr><td>{{ f.name }}</td><td>{{ f.carbs }}</td><td><strong>{{ f.average }}</strong></td><td>{{ f.count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="notification is-light">Aún no hay suficientes mediciones después de comer con una comida asociada para calcular esta relación.</div>
+  {% endif %}
+  <p class="help">Análisis descriptivo de los datos registrados en la aplicación. No es una recomendación médica.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+<script>
+  const charts = {{ charts|tojson }};
+  const colors = {primary: "#00d1b2", link: "#485fc7", info: "#3e8ed0", success: "#48c78e", warning: "#ffb70f", danger: "#f14668"};
+
+  new Chart(document.getElementById("chartUsers"), {
+    type: "bar",
+    data: {
+      labels: charts.users.labels,
+      datasets: [{label: "Glucosa promedio (mg/dL)", data: charts.users.values, backgroundColor: colors.primary}]
+    },
+    options: {indexAxis: "y", maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {x: {beginAtZero: true}}}
+  });
+
+  new Chart(document.getElementById("chartLevels"), {
+    type: "doughnut",
+    data: {
+      labels: charts.levels.labels,
+      datasets: [{data: charts.levels.values, backgroundColor: [colors.info, colors.success, colors.danger]}]
+    },
+    options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom"}}}
+  });
+
+  new Chart(document.getElementById("chartMoments"), {
+    type: "bar",
+    data: {
+      labels: charts.moments.labels,
+      datasets: [{label: "Glucosa promedio (mg/dL)", data: charts.moments.values, backgroundColor: colors.link}]
+    },
+    options: {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}
+  });
+
+  new Chart(document.getElementById("chartTimeline"), {
+    type: "line",
+    data: {
+      labels: charts.timeline.labels,
+      datasets: [
+        {label: "Glucosa (mg/dL)", data: charts.timeline.values, borderColor: colors.primary, backgroundColor: colors.primary, tension: 0.2},
+        {label: "70", data: charts.timeline.values.map(() => 70), borderColor: colors.info, borderDash: [6, 6], pointRadius: 0},
+        {label: "180", data: charts.timeline.values.map(() => 180), borderColor: colors.danger, borderDash: [6, 6], pointRadius: 0}
+      ]
+    },
+    options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom"}}}
+  });
+
+  {% if finding %}
+  new Chart(document.getElementById("chartScatter"), {
+    type: "scatter",
+    data: {datasets: [{label: "Medición después de comer", data: charts.scatter, backgroundColor: colors.warning}]},
+    options: {
+      maintainAspectRatio: false,
+      plugins: {legend: {display: false}},
+      scales: {
+        x: {title: {display: true, text: "Carbohidratos de la comida (g)"}},
+        y: {title: {display: true, text: "Glucosa (mg/dL)"}}
+      }
+    }
+  });
+  {% endif %}
+</script>
+{% endif %}
+{% endblock %}

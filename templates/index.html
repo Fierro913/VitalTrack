@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<section class="hero hero-vital is-medium">
+  <div class="hero-body">
+    <div class="container">
+      <p class="title has-text-white">VitalTrack</p>
+      <p class="subtitle has-text-white">Registra tus comidas y mediciones de glucosa, y consulta cómo se relacionan.</p>
+      <a class="button is-white is-outlined" href="/glucose/new">
+        <span class="icon"><i class="fas fa-plus"></i></span>
+        <span>Nueva medición</span>
+      </a>
+      <a class="button is-white ml-2" href="/dashboard">
+        <span class="icon"><i class="fas fa-chart-line"></i></span>
+        <span>Ver dashboard</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="columns is-multiline">
+  <div class="column is-4">
+    <div class="box stat-box">
+      <p class="title">{{ users_count }}</p>
+      <p class="subtitle is-6">Usuarios activos</p>
+    </div>
+  </div>
+  <div class="column is-4">
+    <div class="box stat-box">
+      <p class="title">{{ foods_count }}</p>
+      <p class="subtitle is-6">Comidas registradas</p>
+    </div>
+  </div>
+  <div class="column is-4">
+    <div class="box stat-box">
+      <p class="title">{{ registers_count }}</p>
+      <p class="subtitle is-6">Mediciones de glucosa</p>
+    </div>
+  </div>
+</div>
+
+<div class="columns">
+  <div class="column is-4">
+    <div class="card">
+      <div class="card-content">
+        <p class="title is-5"><span class="icon"><i class="fas fa-users"></i></span> Usuarios</p>
+        <p class="content">Registra a las personas y su tipo de diabetes.</p>
+        <a class="button is-primary is-light" href="/users/">Ver usuarios</a>
+      </div>
+    </div>
+  </div>
+  <div class="column is-4">
+    <div class="card">
+      <div class="card-content">
+        <p class="title is-5"><span class="icon"><i class="fas fa-utensils"></i></span> Comidas</p>
+        <p class="content">Guarda las comidas de cada usuario con sus carbohidratos.</p>
+        <a class="button is-primary is-light" href="/foods/">Ver comidas</a>
+      </div>
+    </div>
+  </div>
+  <div class="column is-4">
+    <div class="card">
+      <div class="card-content">
+        <p class="title is-5"><span class="icon"><i class="fas fa-droplet"></i></span> Mediciones</p>
+        <p class="content">Anota la glucosa y, si quieres, la comida asociada.</p>
+        <a class="button is-primary is-light" href="/glucose/">Ver mediciones</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

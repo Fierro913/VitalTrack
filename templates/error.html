@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="notification is-danger is-light">
+  <p class="title is-4">Error {{ status_code }}</p>
+  <p>{{ detail }}</p>
+</div>
+<a class="button is-primary" href="/">Volver al inicio</a>
+{% endblock %}

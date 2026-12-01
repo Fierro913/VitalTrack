@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import delete_form %}
+
+{% block content %}
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">Comidas</h1>
+  </div>
+  <div class="level-right">
+    <a class="button is-primary" href="/foods/new">
+      <span class="icon"><i class="fas fa-plus"></i></span>
+      <span>Nueva comida</span>
+    </a>
+  </div>
+</div>
+
+{% if foods %}
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead>
+      <tr>
+        <th>Foto</th>
+        <th>Comida</th>
+        <th>Carbohidratos (g)</th>
+        <th>Usuario</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in foods %}
+      <tr>
+        <td>
+          {% if f.image_url %}
+          <figure class="image is-48x48"><img src="{{ f.image_url }}" alt="{{ f.name }}" style="object-fit: cover; width: 48px; height: 48px; border-radius: 6px;"></figure>
+          {% else %}
+          <span class="icon has-text-grey-light"><i class="fas fa-image"></i></span>
+          {% endif %}
+        </td>
+        <td><strong>{{ f.name }}</strong></td>
+        <td>{{ f.carbs_g }}</td>
+        <td>
+          {% if f.user_id in owners %}
+          <a href="/users/{{ f.user_id }}">{{ owners[f.user_id].name }}</a>
+          {% else %}
+          <span class="has-text-grey">Usuario inactivo</span>
+          {% endif %}
+        </td>
+        <td>
+          <a class="button is-small is-warning is-light" href="/foods/{{ f.id }}/edit">Editar</a>
+          {{ delete_form("/foods/" ~ f.id ~ "/delete") }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="notification is-light">No hay comidas para mostrar.</div>
+{% endif %}
+{% endblock %}

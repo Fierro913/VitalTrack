@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import delete_form, level_tag %}
+
+{% block content %}
+<div class="level">
+  <div class="level-left"><h1 class="title">{{ user.name }}</h1></div>
+  <div class="level-right">
+    <a class="button is-warning is-light" href="/users/{{ user.id }}/edit">Editar</a>
+    <a class="button is-light ml-2" href="/users/">Volver</a>
+  </div>
+</div>
+
+<div class="box">
+  <p><strong>Documento:</strong> {{ user.id_type|label }} {{ user.id_number }}</p>
+  <p><strong>Correo:</strong> {{ user.email }}</p>
+  <p><strong>Tipo de diabetes:</strong> <span class="tag is-info is-light">{{ user.diabetes_type|label }}</span></p>
+</div>
+
+<div class="columns">
+  <div class="column"><div class="box has-text-centered"><p class="heading">Mediciones</p><p class="title is-4">{{ stats.total }}</p></div></div>
+  <div class="column"><div class="box has-text-centered"><p class="heading">Promedio (mg/dL)</p><p class="title is-4">{{ stats.average if stats.average is not none else '—' }}</p></div></div>
+  <div class="column"><div class="box has-text-centered"><p class="heading">Tiempo en rango</p><p class="title is-4">{{ (stats.in_range ~ '%') if stats.in_range is not none else '—' }}</p></div></div>
+</div>
+
+<h2 class="title is-4">Comidas ({{ foods|length }})</h2>
+{% if foods %}
+<div class="table-container"><table class="table is-fullwidth is-hoverable">
+  <thead><tr><th>Comida</th><th>Carbohidratos (g)</th></tr></thead>
+  <tbody>{% for f in foods %}<tr><td>{{ f.name }}</td><td>{{ f.carbs_g }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="notification is-light">Este usuario aún no tiene comidas.</div>{% endif %}
+
+<h2 class="title is-4">Últimas mediciones</h2>
+{% if recent %}
+<div class="table-container"><table class="table is-fullwidth is-hoverable">
+  <thead><tr><th>Fecha</th><th>Glucosa (mg/dL)</th><th>Nivel</th><th>Momento</th></tr></thead>
+  <tbody>{% for r in recent %}
+    <tr><td>{{ r.date.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.glucose_mg_dl }}</td><td>{{ level_tag(r.glucose_mg_dl) }}</td><td>{{ r.moment|label }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<div class="notification is-light">Este usuario aún no tiene mediciones.</div>{% endif %}
+{% endblock %}

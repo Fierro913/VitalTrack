@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import delete_form %}
+
+{% block content %}
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">Usuarios</h1>
+  </div>
+  <div class="level-right">
+    <a class="button is-primary" href="/users/new">
+      <span class="icon"><i class="fas fa-plus"></i></span>
+      <span>Nuevo usuario</span>
+    </a>
+  </div>
+</div>
+
+<div class="tabs is-boxed">
+  <ul>
+    <li class="{% if not current_filter %}is-active{% endif %}"><a href="/users/">Todos</a></li>
+    {% for t in DiabetesType %}
+    <li class="{% if current_filter == t.value %}is-active{% endif %}"><a href="/users/diabetes/{{ t.value }}">{{ t.value|label }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% if users %}
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Documento</th>
+        <th>Correo</th>
+        <th>Diabetes</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><a href="/users/{{ u.id }}"><strong>{{ u.name }}</strong></a></td>
+        <td>{{ u.id_type|label }} {{ u.id_number }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="tag is-info is-light">{{ u.diabetes_type|label }}</span></td>
+        <td>
+          <a class="button is-small is-link is-light" href="/users/{{ u.id }}">Ver</a>
+          <a class="button is-small is-warning is-light" href="/users/{{ u.id }}/edit">Editar</a>
+          {{ delete_form("/users/" ~ u.id ~ "/delete") }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="notification is-light">No hay usuarios para mostrar.</div>
+{% endif %}
+{% endblock %}

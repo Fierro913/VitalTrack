@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import field_error %}
+
+{% block content %}
+<h1 class="title">{{ "Editar medición" if is_edit else "Nueva medición" }}</h1>
+
+<div class="columns">
+  <div class="column is-half">
+    <form method="post" action="{{ action }}">
+
+      <div class="field">
+        <label class="label" for="user_id">Usuario</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.user_id %}is-danger{% endif %}">
+            <select id="user_id" name="user_id" required>
+              <option value="">Selecciona un usuario</option>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if values.user_id|string == u.id|string %}selected{% endif %}>{{ u.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {{ field_error(errors, "user_id") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="date">Fecha y hora</label>
+        <div class="control">
+          <input class="input {% if errors.date %}is-danger{% endif %}" type="datetime-local" id="date" name="date"
+                 value="{{ values.date or '' }}" required>
+        </div>
+        {{ field_error(errors, "date") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="glucose_mg_dl">Glucosa (mg/dL)</label>
+        <div class="control">
+          <input class="input {% if errors.glucose_mg_dl %}is-danger{% endif %}" type="number" id="glucose_mg_dl" name="glucose_mg_dl"
+                 value="{{ values.glucose_mg_dl if values.glucose_mg_dl is not none else '' }}" required min="0.1" max="1000" step="0.1" placeholder="Ej: 110">
+        </div>
+        {{ field_error(errors, "glucose_mg_dl") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="moment">Momento</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.moment %}is-danger{% endif %}">
+            <select id="moment" name="moment" required>
+              {% for item in Moment %}
+              <option value="{{ item.value }}" {% if values.moment == item.value %}selected{% endif %}>{{ item.value|label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {{ field_error(errors, "moment") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="comida_id">Comida asociada (opcional)</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.comida_id %}is-danger{% endif %}">
+            <select id="comida_id" name="comida_id">
+              <option value="">Sin comida</option>
+              {% for f in foods %}
+              <option value="{{ f.id }}" {% if values.comida_id|string == f.id|string %}selected{% endif %}>{{ f.name }} ({{ owners[f.user_id].name }})</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <p class="help">La comida debe pertenecer al usuario seleccionado.</p>
+        {{ field_error(errors, "comida_id") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="notes">Notas</label>
+        <div class="control">
+          <input class="input {% if errors.notes %}is-danger{% endif %}" type="text" id="notes" name="notes"
+                 value="{{ values.notes or '' }}" maxlength="200" placeholder="Ej: Dos horas después del almuerzo">
+        </div>
+        {{ field_error(errors, "notes") }}
+      </div>
+
+      <div class="field is-grouped">
+        <div class="control"><button class="button is-primary" type="submit">Guardar</button></div>
+        <div class="control"><a class="button is-light" href="/glucose/">Cancelar</a></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Si el campo de fecha está vacío, se llena con la hora actual del navegador
+  const dateInput = document.getElementById("date");
+  if (!dateInput.value) {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    dateInput.value = now.toISOString().slice(0, 16);
+  }
+</script>
+{% endblock %}

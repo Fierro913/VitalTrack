@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title">Resultados de la búsqueda</h1>
+
+{% if not q %}
+<div class="notification is-light">Escribe al menos 2 letras en el buscador de la barra superior.</div>
+{% else %}
+<p class="subtitle">Buscaste: <strong>{{ q }}</strong></p>
+
+<h2 class="title is-4">Usuarios ({{ users|length }})</h2>
+{% if users %}
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead><tr><th>Nombre</th><th>Documento</th><th>Correo</th><th>Diabetes</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><a href="/users/{{ u.id }}"><strong>{{ u.name }}</strong></a></td>
+        <td>{{ u.id_type|label }} {{ u.id_number }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="tag is-info is-light">{{ u.diabetes_type|label }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="notification is-light">No se encontraron usuarios.</div>
+{% endif %}
+
+<h2 class="title is-4">Comidas ({{ foods|length }})</h2>
+{% if foods %}
+<div class="table-container">
+  <table class="table is-fullwidth is-hoverable">
+    <thead><tr><th>Comida</th><th>Carbohidratos (g)</th><th>Usuario</th></tr></thead>
+    <tbody>
+      {% for f in foods %}
+      <tr>
+        <td><strong>{{ f.name }}</strong></td>
+        <td>{{ f.carbs_g }}</td>
+        <td>
+          {% if f.user_id in owners %}<a href="/users/{{ f.user_id }}">{{ owners[f.user_id].name }}</a>
+          {% else %}<span class="has-text-grey">Usuario inactivo</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="notification is-light">No se encontraron comidas.</div>
+{% endif %}
+{% endif %}
+{% endblock %}

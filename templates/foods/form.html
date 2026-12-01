@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import field_error %}
+
+{% block content %}
+<h1 class="title">{{ "Editar comida" if is_edit else "Nueva comida" }}</h1>
+
+<div class="columns">
+  <div class="column is-half">
+    <form method="post" action="{{ action }}" enctype="multipart/form-data">
+
+      <div class="field">
+        <label class="label" for="user_id">Usuario</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.user_id %}is-danger{% endif %}">
+            <select id="user_id" name="user_id" required>
+              <option value="">Selecciona un usuario</option>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if values.user_id|string == u.id|string %}selected{% endif %}>{{ u.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {{ field_error(errors, "user_id") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="name">Nombre de la comida</label>
+        <div class="control">
+          <input class="input {% if errors.name %}is-danger{% endif %}" type="text" id="name" name="name"
+                 value="{{ values.name or '' }}" required maxlength="100" placeholder="Ej: Arepa con queso">
+        </div>
+        {{ field_error(errors, "name") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="carbs_g">Carbohidratos (g)</label>
+        <div class="control">
+          <input class="input {% if errors.carbs_g %}is-danger{% endif %}" type="number" id="carbs_g" name="carbs_g"
+                 value="{{ values.carbs_g if values.carbs_g is not none else '' }}" required min="0" max="500" step="0.1" placeholder="Ej: 28">
+        </div>
+        {{ field_error(errors, "carbs_g") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="image">Foto de la comida</label>
+        {% if image_url %}
+        <figure class="image is-128x128 mb-2">
+          <img id="image-preview" src="{{ image_url }}" alt="Foto actual" style="object-fit: cover; width: 128px; height: 128px;">
+        </figure>
+        {% else %}
+        <figure class="image is-128x128 mb-2" id="preview-box" style="display:none;">
+          <img id="image-preview" src="" alt="Vista previa" style="object-fit: cover; width: 128px; height: 128px;">
+        </figure>
+        {% endif %}
+        <div class="control">
+          <input class="input {% if errors.image %}is-danger{% endif %}" type="file" id="image" name="image"
+                 accept="image/jpeg,image/png,image/webp,image/bmp,image/heic" {% if not is_edit %}required{% endif %}>
+        </div>
+        <p class="help">JPG, PNG, WEBP, BMP o HEIC. Máximo 5 MB.{% if is_edit %} Si no eliges una, se conserva la actual.{% endif %}</p>
+        {{ field_error(errors, "image") }}
+      </div>
+
+      <div class="field is-grouped">
+        <div class="control"><button class="button is-primary" type="submit">Guardar</button></div>
+        <div class="control"><a class="button is-light" href="/foods/">Cancelar</a></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Vista previa de la foto elegida
+  const fileInput = document.getElementById("image");
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const preview = document.getElementById("image-preview");
+    preview.src = URL.createObjectURL(file);
+    const box = document.getElementById("preview-box");
+    if (box) box.style.display = "block";
+  });
+</script>
+{% endblock %}

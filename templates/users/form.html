@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import field_error %}
+
+{% block content %}
+<h1 class="title">{{ "Editar usuario" if is_edit else "Nuevo usuario" }}</h1>
+
+<div class="columns">
+  <div class="column is-half">
+    <form method="post" action="{{ action }}">
+
+      <div class="field">
+        <label class="label" for="id_type">Tipo de documento</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.id_type %}is-danger{% endif %}">
+            <select id="id_type" name="id_type" required>
+              {% for item in IdType %}
+              <option value="{{ item.value }}" {% if values.id_type == item.value %}selected{% endif %}>{{ item.value|label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {{ field_error(errors, "id_type") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="id_number">Número de documento</label>
+        <div class="control">
+          <input class="input {% if errors.id_number %}is-danger{% endif %}" type="text" id="id_number" name="id_number"
+                 value="{{ values.id_number or '' }}" required maxlength="20" placeholder="Ej: 1012345678">
+        </div>
+        {{ field_error(errors, "id_number") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="name">Nombre completo</label>
+        <div class="control">
+          <input class="input {% if errors.name %}is-danger{% endif %}" type="text" id="name" name="name"
+                 value="{{ values.name or '' }}" required maxlength="100" placeholder="Ej: Camila Rodríguez">
+        </div>
+        {{ field_error(errors, "name") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="email">Correo electrónico</label>
+        <div class="control">
+          <input class="input {% if errors.email %}is-danger{% endif %}" type="email" id="email" name="email"
+                 value="{{ values.email or '' }}" required maxlength="100" placeholder="usuario@correo.com">
+        </div>
+        {{ field_error(errors, "email") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="diabetes_type">Tipo de diabetes</label>
+        <div class="control">
+          <div class="select is-fullwidth {% if errors.diabetes_type %}is-danger{% endif %}">
+            <select id="diabetes_type" name="diabetes_type" required>
+              {% for item in DiabetesType %}
+              <option value="{{ item.value }}" {% if values.diabetes_type == item.value %}selected{% endif %}>{{ item.value|label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        {{ field_error(errors, "diabetes_type") }}
+      </div>
+
+      <div class="field is-grouped">
+        <div class="control"><button class="button is-primary" type="submit">Guardar</button></div>
+        <div class="control"><a class="button is-light" href="/users/">Cancelar</a></div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

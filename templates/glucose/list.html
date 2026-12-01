@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partial/macros.html" import delete_form, level_tag %}
+
+{% block content %}
+<div class="level">
+  <div class="level-left"><h1 class="title">Mediciones</h1></div>
+  <div class="level-right">
+    <a class="button is-primary" href="/glucose/new">
+      <span class="icon"><i class="fas fa-plus"></i></span><span>Nueva medición</span>
+    </a>
+  </div>
+</div>
+
+{% if registers %}
+<div class="table-container"><table class="table is-fullwidth is-hoverable">
+  <thead><tr><th>Fecha</th><th>Usuario</th><th>Glucosa (mg/dL)</th><th>Nivel</th><th>Momento</th><th>Comida</th><th>Acciones</th></tr></thead>
+  <tbody>
+  {% for r in registers %}
+    <tr>
+      <td>{{ r.date.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{% if r.user_id in owners %}<a href="/users/{{ r.user_id }}">{{ owners[r.user_id].name }}</a>{% else %}<span class="has-text-grey">Usuario inactivo</span>{% endif %}</td>
+      <td>{{ r.glucose_mg_dl }}</td>
+      <td>{{ level_tag(r.glucose_mg_dl) }}</td>
+      <td>{{ r.moment|label }}</td>
+      <td>{{ foods_by_id[r.comida_id].name if r.comida_id and r.comida_id in foods_by_id else '—' }}</td>
+      <td>
+        <a class="button is-small is-warning is-light" href="/glucose/{{ r.id }}/edit">Editar</a>
+        {{ delete_form("/glucose/" ~ r.id ~ "/delete") }}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="notification is-light">No hay mediciones para mostrar.</div>{% endif %}
+{% endblock %}
