@@ -57,9 +57,6 @@ def save_image(file: UploadFile, folder: str):
                        "Para desarrollar pon STORAGE_BACKEND=local")
         bucket = os.environ["SUPABASE_BUCKET"]
         path = f"{folder}/{file_name}"
-        print("BUCKET:", repr(bucket))
-        print("PATH:", repr(path))
-        print("SUPABASE URL CONFIGURADA:", bool(os.getenv("SUPABASE_URL")))
         try:
             client = _supabase()
             client.storage.from_(bucket).upload(path, content, {"content-type": file.content_type})
