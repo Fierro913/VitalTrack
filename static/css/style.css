@@ -1,0 +1,19 @@
+.hero-vital {
+  background: linear-gradient(135deg, #00d1b2 0%, #3273dc 100%);
+}
+
+.stat-box {
+  text-align: center;
+}
+
+.stat-box .title {
+  margin-bottom: 0.25rem;
+}
+
+.table-container {
+  margin-bottom: 1.5rem;
+}
+
+.footer {
+  margin-top: 2rem;
+}
