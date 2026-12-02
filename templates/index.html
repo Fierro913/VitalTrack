@@ -1,19 +1,41 @@
 {% extends "base.html" %}
 
+
 {% block hero %}
 <section class="hero hero-vital is-medium">
   <div class="hero-body">
     <div class="container">
-      <p class="title has-text-white">VitalTrack</p>
-      <p class="subtitle has-text-white">Registra tus comidas y mediciones de glucosa, y consulta cómo se relacionan.</p>
-      <a class="button is-white is-outlined" href="/glucose/new">
-        <span class="icon"><i class="fas fa-plus"></i></span>
-        <span>Nueva medición</span>
-      </a>
-      <a class="button is-white ml-2" href="/dashboard">
-        <span class="icon"><i class="fas fa-chart-line"></i></span>
-        <span>Ver dashboard</span>
-      </a>
+      <div class="columns is-vcentered">
+        <div class="column is-6">
+          <p class="title has-text-white">VitalTrack</p>
+
+          <p class="subtitle has-text-white">
+            Tu aliado en el control de la diabetes.
+            Registra tus comidas y mediciones de glucosa,
+            y consulta cómo se relacionan.
+          </p>
+
+          <a class="button is-white is-outlined" href="/glucose/new">
+            <span class="icon"><i class="fas fa-plus"></i></span>
+            <span>Nueva medición</span>
+          </a>
+
+          <a class="button is-white ml-2" href="/dashboard">
+            <span class="icon"><i class="fas fa-chart-line"></i></span>
+            <span>Ver dashboard</span>
+          </a>
+        </div>
+
+        <div class="column is-6">
+          <figure class="image">
+            <img
+              src="/static/images/vitaltrack_home_illustration.png"
+              alt="Ilustración de VitalTrack para el seguimiento de glucosa y alimentación"
+              style="border-radius: 16px;"
+            >
+          </figure>
+        </div>
+      </div>
     </div>
   </div>
 </section>
