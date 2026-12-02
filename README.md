@@ -301,10 +301,13 @@ La documentación interactiva está en `/docs`.
 | Glucosa mayor que 0 y máximo 1000 mg/dL | Navegador y servidor |
 | La comida y la medición pertenecen a un usuario existente y activo | Servidor |
 | Si una medición lleva comida, esta debe ser del mismo usuario | Servidor |
-| La foto es JPG, PNG, WEBP, BMP o HEIC y pesa menos de 5 MB | Navegador y servidor |
+| La glucosa se clasifica como baja (menos de 70), en rango (de 70 a 180) o alta (más de 180) | Servidor (referencia general, no médica) |
+| La foto es JPG, PNG o WEBP, es realmente una imagen y pesa menos de 5 MB | Navegador y servidor |
 | Eliminar desactiva el registro (borrado lógico) | Servidor |
 
 ## Instalación y ejecución local
+
+Requisitos: Python 3.10 o superior (desarrollado con Python 3.13).
 
 1. Clonar el repositorio y crear el entorno virtual:
 
@@ -312,7 +315,8 @@ La documentación interactiva está en `/docs`.
 git clone https://github.com/Fierro913/VitalTrack.git
 cd VitalTrack
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate        # Windows
+source .venv/bin/activate     # Linux o macOS
 pip install -r requirements.txt
 ```
 
@@ -335,6 +339,18 @@ uvicorn main:app --reload
 ```
 
 La aplicación queda en `http://127.0.0.1:8000` y la documentación en `http://127.0.0.1:8000/docs`. Las tablas se crean automáticamente al iniciar.
+
+## Despliegue
+
+La aplicación está desplegada como servicio web en Render, conectada a Neon (base de datos) y a Supabase Storage (fotos).
+
+| Configuración | Valor |
+|---|---|
+| Comando de instalación | `pip install -r requirements.txt` |
+| Comando de inicio | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Variables de entorno | `DATABASE_URL`, `STORAGE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` |
+
+Las variables de entorno se configuran en el panel de Render y nunca se suben al repositorio. El despliegue se actualiza desde el repositorio de GitHub.
 
 ## Datos de prueba
 
