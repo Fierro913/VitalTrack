@@ -114,7 +114,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
 <script>
-  const charts = {{ charts|tojson }};
+  const charts = {{ charts|tojson };
   const colors = {primary: "#00d1b2", link: "#485fc7", info: "#3e8ed0", success: "#48c78e", warning: "#ffb70f", danger: "#f14668"};
 
   new Chart(document.getElementById("chartUsers"), {

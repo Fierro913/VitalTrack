@@ -16,10 +16,7 @@ router = APIRouter()
 
 
 def register_reference_errors(session: Session, data) -> dict:
-    '''
-    The user must exist and be active. If a food is given, it must exist,
-    be active and belong to the same user.
-    '''
+
     errors = {}
     if read_one_user_db(session, data.user_id) is None:
         errors["user_id"] = "Usuario no encontrado"
@@ -56,7 +53,6 @@ def clean_form_values(user_id, date, glucose_mg_dl, moment, comida_id, notes) ->
             "comida_id": comida_id or None, "notes": notes.strip()}
 
 
-# ---------- HTML: forms (these routes go before /{user_id}) ----------
 
 @router.get("/new", include_in_schema=False)
 def new_register_form(request: Request, session: Session = Depends(get_session)):
@@ -134,22 +130,17 @@ def delete_register_form(register_id: int, session: Session = Depends(get_sessio
     return RedirectResponse("/glucose/?msg=deleted", status_code=status.HTTP_303_SEE_OTHER)
 
 
-# ---------- API (JSON) and pages (HTML) on the same URLs ----------
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Register)
 def create_register(new_register: CreateRegister, session: Session = Depends(get_session)):
-    '''
-    Create a glucose measurement (the food is optional)
-    '''
+
     check_references(session, new_register)
     return create_register_db(session, new_register)
 
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=list[Register])
 def show_all_registers(request: Request, session: Session = Depends(get_session)):
-    '''
-    Show all active glucose measurements (HTML for browsers, JSON for API clients)
-    '''
+
     registers = read_all_registers_db(session)
     if wants_html(request):
         recent = sorted(registers, key=lambda r: r.date, reverse=True)[:50]
@@ -165,9 +156,7 @@ def show_all_registers(request: Request, session: Session = Depends(get_session)
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=list[Register])
 def show_registers_by_user(user_id: int, session: Session = Depends(get_session)):
-    '''
-    Show all active glucose measurements of a user
-    '''
+
     if read_one_user_db(session, user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     registers = read_registers_by_user_db(session, user_id)
@@ -178,9 +167,7 @@ def show_registers_by_user(user_id: int, session: Session = Depends(get_session)
 
 @router.patch("/{register_id}", status_code=status.HTTP_200_OK, response_model=Register)
 def update_register(register_id: int, new_register: UpdateRegister, session: Session = Depends(get_session)):
-    '''
-    Update an active glucose measurement
-    '''
+
     check_references(session, new_register)
     register = update_register_db(session, register_id, new_register)
     if register is None:
@@ -190,8 +177,6 @@ def update_register(register_id: int, new_register: UpdateRegister, session: Ses
 
 @router.delete("/{register_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_register(register_id: int, session: Session = Depends(get_session)):
-    '''
-    Deactivate a glucose measurement (logical delete)
-    '''
+
     if not delete_register_db(session, register_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Register not found")

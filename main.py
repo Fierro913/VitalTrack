@@ -22,7 +22,6 @@ app.mount(IMAGES_URL, StaticFiles(directory=IMAGES_DIR), name="images")
 
 @app.exception_handler(StarletteHTTPException)
 async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
-    # Browsers get an HTML error page. API clients keep getting JSON.
     if wants_html(request):
         return templates.TemplateResponse(
             request, "error.html",

@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# "supabase" para la entrega final, "local" para desarrollar sin Supabase
 STORAGE_BACKEND = os.getenv("STORAGE_BACKEND") or "supabase"
 
 def _supabase():
@@ -16,7 +15,7 @@ def _supabase():
 
 
 IMAGES_DIR = Path("/tmp/images")
-#IMAGES_DIR = Path("images")
+
 IMAGES_URL = "/images"
 ALLOWED_TYPES = {
     "image/jpeg": "jpeg",
@@ -35,9 +34,7 @@ IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def save_image(file: UploadFile, folder: str):
-    '''
-    Saves an image and returns its public URL. Raises HTTPException if it is not valid.
-    '''
+
     if folder not in ALLOWED_FOLDERS:
         raise HTTPException(status_code=400, detail="Carpeta o modelo no permitido")
     extension = ALLOWED_TYPES.get(file.content_type)

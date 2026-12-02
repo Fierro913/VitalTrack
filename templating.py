@@ -11,7 +11,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
-# Textos en español para mostrar los valores de los enums
 LABELS = {
     "CEDULA": "Cédula",
     "PASAPORTE": "Pasaporte",
@@ -34,9 +33,7 @@ def label(value) -> str:
 
 
 def glucose_level(value: float):
-    '''
-    Reference ranges (mg/dL): below 70 low, 70 to 180 in range, above 180 high
-    '''
+
     if value < 70:
         return "Baja", "is-info"
     if value > 180:
@@ -45,16 +42,12 @@ def glucose_level(value: float):
 
 
 def wants_html(request: Request) -> bool:
-    '''
-    Browsers ask for text/html. Swagger, curl and other clients get JSON.
-    '''
+
     return "text/html" in request.headers.get("accept", "")
 
 
 def form_errors(error: ValidationError) -> dict:
-    '''
-    Converts a pydantic ValidationError into {field: message in Spanish}
-    '''
+
     errors = {}
     for item in error.errors():
         field = str(item["loc"][0]) if item["loc"] else "form"

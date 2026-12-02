@@ -25,7 +25,6 @@ def user_form_page(request: Request, title: str, action: str, values: dict, erro
     )
 
 
-# ---------- HTML: forms (these routes go before /{user_id}) ----------
 
 @router.get("/new", include_in_schema=False)
 def new_user_form(request: Request):
@@ -95,13 +94,10 @@ def delete_user_form(user_id: int, session: Session = Depends(get_session)):
     return RedirectResponse("/users/?msg=deleted", status_code=status.HTTP_303_SEE_OTHER)
 
 
-# ---------- API (JSON) and pages (HTML) on the same URLs ----------
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=User)
 def create_user(new_user: CreateUser, session: Session = Depends(get_session)):
-    '''
-    Create a new user in the platform
-    '''
+
     if read_user_by_id_number_db(session, new_user.id_number) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists")
     return create_user_db(session, new_user)
@@ -109,9 +105,7 @@ def create_user(new_user: CreateUser, session: Session = Depends(get_session)):
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=list[User])
 def show_all_users(request: Request, session: Session = Depends(get_session)):
-    '''
-    Show all active users in the platform (HTML for browsers, JSON for API clients)
-    '''
+
     users = read_all_users_db(session)
     if wants_html(request):
         return templates.TemplateResponse(request, "users/list.html",
@@ -124,9 +118,6 @@ def show_all_users(request: Request, session: Session = Depends(get_session)):
 @router.get("/diabetes/{diabetes_type}", status_code=status.HTTP_200_OK, response_model=list[User])
 def show_users_by_diabetes_type(request: Request, diabetes_type: DiabetesType,
                                 session: Session = Depends(get_session)):
-    '''
-    Show all active users with a diabetes type (HTML for browsers, JSON for API clients)
-    '''
     users = read_users_by_diabetes_type_db(session, diabetes_type)
     if wants_html(request):
         return templates.TemplateResponse(request, "users/list.html",
@@ -138,9 +129,7 @@ def show_users_by_diabetes_type(request: Request, diabetes_type: DiabetesType,
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=User)
 def show_one_user(request: Request, user_id: int, session: Session = Depends(get_session)):
-    '''
-    Show one active user in the platform (HTML for browsers, JSON for API clients)
-    '''
+
     user = read_one_user_db(session, user_id)
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -161,9 +150,7 @@ def show_one_user(request: Request, user_id: int, session: Session = Depends(get
 
 @router.patch("/{user_id}", status_code=status.HTTP_200_OK, response_model=User)
 def update_user(user_id: int, new_user: UpdateUser, session: Session = Depends(get_session)):
-    '''
-    Update an active user in the platform
-    '''
+
     if read_one_user_db(session, user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     existing = read_user_by_id_number_db(session, new_user.id_number)
@@ -174,8 +161,6 @@ def update_user(user_id: int, new_user: UpdateUser, session: Session = Depends(g
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int, session: Session = Depends(get_session)):
-    '''
-    Deactivate a user in the platform (logical delete)
-    '''
+
     if not delete_user_db(session, user_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")

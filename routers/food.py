@@ -30,7 +30,6 @@ def has_file(image: UploadFile | None) -> bool:
     return image is not None and bool(image.filename)
 
 
-# ---------- HTML: forms (these routes go before /{user_id}) ----------
 
 @router.get("/new", include_in_schema=False)
 def new_food_form(request: Request, session: Session = Depends(get_session)):
@@ -116,13 +115,9 @@ def delete_food_form(food_id: int, session: Session = Depends(get_session)):
     return RedirectResponse("/foods/?msg=deleted", status_code=status.HTTP_303_SEE_OTHER)
 
 
-# ---------- API (JSON) and pages (HTML) on the same URLs ----------
-
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Food)
 def create_food(new_food: CreateFood, session: Session = Depends(get_session)):
-    '''
-    Create a food for an active user
-    '''
+
     if read_one_user_db(session, new_food.user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return create_food_db(session, new_food)
@@ -130,9 +125,7 @@ def create_food(new_food: CreateFood, session: Session = Depends(get_session)):
 
 @router.get("/", status_code=status.HTTP_200_OK, response_model=list[Food])
 def show_all_foods(request: Request, session: Session = Depends(get_session)):
-    '''
-    Show all active foods (HTML for browsers, JSON for API clients)
-    '''
+
     foods = read_all_foods_db(session)
     if wants_html(request):
         owners = {u.id: u for u in read_all_users_db(session)}
@@ -145,9 +138,7 @@ def show_all_foods(request: Request, session: Session = Depends(get_session)):
 
 @router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=list[Food])
 def show_foods_by_user(user_id: int, session: Session = Depends(get_session)):
-    '''
-    Show all active foods of a user
-    '''
+
     if read_one_user_db(session, user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     foods = read_foods_by_user_db(session, user_id)
@@ -158,9 +149,7 @@ def show_foods_by_user(user_id: int, session: Session = Depends(get_session)):
 
 @router.patch("/{food_id}", status_code=status.HTTP_200_OK, response_model=Food)
 def update_food(food_id: int, new_food: UpdateFood, session: Session = Depends(get_session)):
-    '''
-    Update an active food (if image_url is not sent, the current photo is kept)
-    '''
+
     if read_one_user_db(session, new_food.user_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     food = update_food_db(session, food_id, new_food)
@@ -171,8 +160,6 @@ def update_food(food_id: int, new_food: UpdateFood, session: Session = Depends(g
 
 @router.delete("/{food_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_food(food_id: int, session: Session = Depends(get_session)):
-    '''
-    Deactivate a food (logical delete)
-    '''
+
     if not delete_food_db(session, food_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Food not found")

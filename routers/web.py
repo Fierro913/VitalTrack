@@ -41,9 +41,7 @@ def search(request: Request, q: str = "", session: Session = Depends(get_session
 
 
 def pearson(xs: list, ys: list):
-    '''
-    Correlation coefficient between two lists (from -1 to 1). None if it can't be calculated.
-    '''
+
     if len(xs) < 3:
         return None
     mx = mean(xs)
@@ -58,11 +56,9 @@ def pearson(xs: list, ys: list):
 def build_dashboard(session: Session, user_id: int | None) -> dict:
     users = {u.id: u for u in read_all_users_db(session)}
     foods = {f.id: f for f in read_all_foods_db(session)}
-    # Only measurements of active users
     registers = [r for r in read_all_registers_db(session) if r.user_id in users]
     values = [r.glucose_mg_dl for r in registers]
 
-    # 1. General summary and distribution by level (low / in range / high)
     levels = {"Baja": 0, "En rango": 0, "Alta": 0}
     for value in values:
         levels[glucose_level(value)[0]] += 1
@@ -71,25 +67,21 @@ def build_dashboard(session: Session, user_id: int | None) -> dict:
         summary["average"] = round(mean(values), 1)
         summary["in_range"] = round(100 * levels["En rango"] / len(values))
 
-    # 2. Average glucose per user
     by_user = {}
     for r in registers:
         by_user.setdefault(r.user_id, []).append(r.glucose_mg_dl)
     users_avg = sorted(((users[uid].name, round(mean(v), 1)) for uid, v in by_user.items()),
                        key=lambda item: item[1], reverse=True)
 
-    # 3. Average glucose per moment of the day
     moments = []
     for moment in Moment:
         moment_values = [r.glucose_mg_dl for r in registers if r.moment == moment]
         if moment_values:
             moments.append((label(moment), round(mean(moment_values), 1)))
 
-    # 4. Evolution of one user (the selected one, or the first with measurements)
     selected = user_id if user_id in by_user else next(iter(by_user), None)
     timeline = sorted([r for r in registers if r.user_id == selected], key=lambda r: r.date)[-30:]
 
-    # 5. Finding: glucose after eating vs carbohydrates of the associated food
     after = [(foods[r.comida_id], r.glucose_mg_dl) for r in registers
              if r.moment == Moment.DESPUES_COMIDA and r.comida_id in foods]
     carbs = [f.carbs_g for f, _ in after]
