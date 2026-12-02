@@ -1,49 +1,55 @@
 # VitalTrack
 
-VitalTrack es una aplicación web hecha con **FastAPI** para llevar el seguimiento de personas con diabetes: permite registrar usuarios, sus comidas (con fotografía) y sus mediciones de glucosa, y consultar estadísticas en un dashboard.
+![VitalTrack](static/images/vitaltrack_logo.png)
 
-- **Aplicación desplegada:** https://vitaltrack-kal2.onrender.com
-- **Documentación de la API (Swagger):** https://vitaltrack-kal2.onrender.com/docs
-- **Repositorio:** https://github.com/Fierro913/VitalTrack
+**VitalTrack** es una aplicación web desarrollada con **FastAPI** para llevar el seguimiento de personas con diabetes. Permite registrar usuarios, comidas con fotografías y mediciones de glucosa, además de consultar estadísticas mediante un dashboard interactivo.
 
-> Todos los datos del sistema son ficticios y se usan con fines académicos. La aplicación no ofrece recomendaciones médicas.
-> En el plan gratuito de Render la aplicación se duerme tras un tiempo sin uso; la primera visita puede tardar unos segundos.
+**Aplicación desplegada:** https://vitaltrack-kal2.onrender.com
+
+**Documentación de la API (Swagger):** https://vitaltrack-kal2.onrender.com/docs
+
+**Repositorio:** https://github.com/Fierro913/VitalTrack
+
+> Todos los datos del sistema son ficticios y se utilizan con fines académicos. La aplicación no ofrece recomendaciones médicas.
+>
+> En el plan gratuito de Render, el servicio puede suspenderse después de un periodo de inactividad. La primera visita posterior puede tardar unos segundos.
 
 ## Objetivo
 
-Desarrollar una aplicación web que facilite el registro y seguimiento de la glucosa y la alimentación, integrando una API REST y una interfaz HTML con base de datos remota y almacenamiento externo de imágenes.
+Desarrollar una aplicación web que facilite el registro y seguimiento de la glucosa y la alimentación, integrando una API REST, una interfaz HTML, una base de datos remota y almacenamiento externo de imágenes.
 
 ## Tecnologías
 
 | Tecnología | Uso |
 |---|---|
-| Python y FastAPI | Framework principal y API |
+| Python y FastAPI | Framework principal y API REST |
 | Pydantic | Validación de datos |
 | SQLModel / SQLAlchemy | Modelos y acceso a la base de datos |
 | PostgreSQL en Neon | Base de datos remota |
 | Supabase Storage | Almacenamiento de fotografías |
 | Jinja2 | Plantillas HTML |
-| Bulma y Font Awesome | Estilos de la interfaz |
+| Bulma y Font Awesome | Diseño de la interfaz |
 | Chart.js | Gráficas del dashboard |
-| Render | Despliegue |
+| Render | Despliegue de la aplicación |
+| Git y GitHub | Control de versiones y repositorio |
 
 ## Arquitectura
 
-La aplicación está organizada por capas. Los routers reciben las peticiones, las operaciones de base de datos contienen el CRUD y los modelos definen las reglas de validación.
+La aplicación está organizada por capas. Los routers reciben las peticiones, las operaciones de base de datos contienen el CRUD y los modelos definen la estructura y validación de los datos.
 
 ```mermaid
 flowchart TD
     B["Navegador / cliente de API"] --> R["routers/<br/>user.py, food.py, glucose_register.py, web.py"]
     R --> T["templates/ (Jinja2 + Bulma)<br/>respuestas HTML"]
     R --> O["data/db/operations/<br/>CRUD y consultas"]
-    R --> I["data/image_storage.py<br/>fotos"]
+    R --> I["data/image_storage.py<br/>gestión de fotografías"]
     R --> M["models/<br/>Pydantic + SQLModel"]
     O --> M
     O --> D[("Neon PostgreSQL")]
     I --> S[("Supabase Storage")]
 ```
 
-Una misma ruta responde según el cliente: a un navegador (cabecera `Accept: text/html`) le devuelve una página HTML y a Swagger, `curl` u otra aplicación le devuelve JSON.
+Una misma ruta puede responder según el cliente: al navegador le devuelve una página HTML y a Swagger u otra aplicación le devuelve JSON.
 
 ## Diagrama de despliegue
 
@@ -60,21 +66,22 @@ flowchart LR
 
     U -- "HTTPS: HTML / JSON" --> A
     A -- "SQLModel + psycopg (SSL)" --> N
-    A -- "sube la foto (API)" --> S
-    U -- "descarga la foto (URL publica)" --> S
-    U -- "estilos y graficas" --> C
-    G -. "despliegue desde el repositorio" .-> Render
+    A -- "Subida de fotografías" --> S
+    U -- "Descarga de fotografías" --> S
+    U -- "Estilos y gráficas" --> C
+    G -. "Despliegue desde el repositorio" .-> Render
 ```
 
 ## Modelo de datos
 
-Un usuario tiene muchas comidas y muchas mediciones; una medición puede estar asociada a una comida.
+Un usuario puede tener muchas comidas y muchas mediciones. Una medición puede estar asociada opcionalmente a una comida.
 
 ```mermaid
 erDiagram
     USERS ||--o{ FOODS : "registra"
     USERS ||--o{ GLUCOSE_REGISTERS : "tiene"
-    FOODS |o--o{ GLUCOSE_REGISTERS : "acompana"
+    FOODS |o--o{ GLUCOSE_REGISTERS : "acompaña"
+
     USERS {
         int id PK
         string id_type
@@ -84,6 +91,7 @@ erDiagram
         string diabetes_type
         string status
     }
+
     FOODS {
         int id PK
         int user_id FK
@@ -92,6 +100,7 @@ erDiagram
         string image_url
         string status
     }
+
     GLUCOSE_REGISTERS {
         int id PK
         int user_id FK
@@ -109,6 +118,7 @@ erDiagram
 ```mermaid
 classDiagram
     direction LR
+
     class User {
         +int id
         +IdType id_type
@@ -118,6 +128,7 @@ classDiagram
         +DiabetesType diabetes_type
         +str status
     }
+
     class Food {
         +int id
         +int user_id
@@ -126,6 +137,7 @@ classDiagram
         +str image_url
         +str status
     }
+
     class Register {
         +int id
         +int user_id
@@ -136,13 +148,15 @@ classDiagram
         +str notes
         +str status
     }
+
     class IdType {
         <<enumeration>>
         CEDULA
         PASAPORTE
-        TARJETA_DE_ID
+        NIT
         EXTRAJERIA
     }
+
     class DiabetesType {
         <<enumeration>>
         tipo_1
@@ -150,6 +164,7 @@ classDiagram
         gestacional
         otro
     }
+
     class Moment {
         <<enumeration>>
         ayunas
@@ -158,125 +173,63 @@ classDiagram
         antes_dormir
         otro
     }
+
     User "1" --> "0..*" Food : registra
     User "1" --> "0..*" Register : tiene
-    Food "0..1" <-- "0..*" Register : acompana
+    Food "0..1" <-- "0..*" Register : acompaña
     User ..> IdType
     User ..> DiabetesType
     Register ..> Moment
 ```
 
-## Diagramas de actividades
-
-### Registrar una comida con foto
-
-```mermaid
-flowchart TD
-    A([Inicio]) --> B["El usuario abre /foods/new"]
-    B --> C["Completa nombre, carbohidratos y foto"]
-    C --> D{"Validacion HTML5<br/>en el navegador"}
-    D -- "Datos invalidos" --> C
-    D -- "Datos validos" --> E["POST /foods/new"]
-    E --> F{"Validacion Pydantic<br/>y usuario existente"}
-    F -- "Error" --> X["Se muestra el formulario<br/>con el mensaje de error"]
-    F -- "Correcto" --> G{"Foto valida:<br/>formato y maximo 5 MB"}
-    G -- "No" --> X
-    G -- "Si" --> H["Subir la foto a Supabase Storage"]
-    H --> I["Guardar la comida y la URL<br/>de la foto en Neon"]
-    I --> J["Redireccion 303 a /foods/<br/>con mensaje de exito"]
-    J --> K([Fin])
-    X --> C
-```
-
-### Registrar una medición de glucosa
-
-```mermaid
-flowchart TD
-    A([Inicio]) --> B["Abrir /glucose/new"]
-    B --> C["Elegir usuario, fecha, glucosa,<br/>momento y comida opcional"]
-    C --> D{"Validacion HTML5"}
-    D -- "Invalido" --> C
-    D -- "Valido" --> E["POST /glucose/new"]
-    E --> F{"Glucosa entre 0 y 1000<br/>y fecha valida"}
-    F -- "No" --> X["Formulario con errores"]
-    F -- "Si" --> G{"Usuario activo existe"}
-    G -- "No" --> X
-    G -- "Si" --> H{"Hay comida asociada"}
-    H -- "No" --> J["Guardar la medicion"]
-    H -- "Si" --> I{"La comida existe y es<br/>del mismo usuario"}
-    I -- "No" --> X
-    I -- "Si" --> J
-    J --> K["Redireccion a /glucose/<br/>con mensaje de exito"]
-    K --> L([Fin])
-    X --> C
-```
-
-## Modelos
-
-### User
-
-| Campo | Tipo | Descripción |
-|---|---|---|
-| id | int | Identificador generado por la base de datos |
-| id_type | enum | `CEDULA`, `PASAPORTE`, `TARJETA_DE_ID`, `EXTRAJERIA` |
-| id_number | str | Número de documento, único y obligatorio |
-| name | str | Nombre completo |
-| email | EmailStr | Correo con formato válido |
-| diabetes_type | enum | `tipo_1`, `tipo_2`, `gestacional`, `otro` |
-| status | str | `active` o `inactive` |
-
-### Food
-
-| Campo | Tipo | Descripción |
-|---|---|---|
-| id | int | Identificador |
-| user_id | int | Usuario dueño de la comida (clave foránea) |
-| name | str | Nombre de la comida |
-| carbs_g | float | Carbohidratos en gramos, entre 0 y 500 |
-| image_url | str | URL pública de la foto en Supabase |
-| status | str | `active` o `inactive` |
-
-### Register (medición de glucosa)
-
-| Campo | Tipo | Descripción |
-|---|---|---|
-| id | int | Identificador |
-| user_id | int | Usuario al que pertenece (clave foránea) |
-| comida_id | int | Comida asociada, opcional (clave foránea) |
-| date | datetime | Fecha y hora de la medición |
-| glucose_mg_dl | float | Glucosa en mg/dL, mayor que 0 y máximo 1000 |
-| moment | enum | `ayunas`, `antes_comida`, `despues_comida`, `antes_dormir`, `otro` |
-| notes | str | Observaciones |
-| status | str | `active` o `inactive` |
-
 ## Funcionalidades
 
-- CRUD completo de usuarios, comidas y mediciones, con borrado lógico.
-- Carga de fotografías de las comidas a Supabase Storage y visualización en las listas.
-- Interfaz HTML estilizada con Bulma, responsiva, con formularios y mensajes de error junto a cada campo.
-- Buscador en el menú superior (usuarios por nombre, documento o correo; comidas por nombre) y filtro de usuarios por tipo de diabetes.
-- Dashboard con gráficas: glucosa promedio por usuario, mediciones por nivel, promedio por momento del día, evolución de un usuario y relación entre carbohidratos y glucosa después de comer.
+- Registro, consulta, actualización y desactivación de usuarios.
+- Registro, consulta, actualización y desactivación de comidas.
+- Registro, consulta, actualización y desactivación de mediciones de glucosa.
+- Carga y visualización de fotografías de comidas mediante Supabase Storage.
+- Dashboard con estadísticas y gráficas interactivas.
+- Buscador de usuarios y comidas.
+- Filtro de usuarios por tipo de diabetes.
+- Formularios HTML con validaciones y mensajes de error.
+- Interfaz adaptable a diferentes tamaños de pantalla.
+- Identidad visual propia de VitalTrack, con favicon y una imagen principal en la página de inicio.
+
+## Identidad visual
+
+La aplicación utiliza un logo propio para identificar VitalTrack en la pestaña del navegador y en el proyecto.
+
+La página principal incorpora una ilustración relacionada con el seguimiento de la diabetes y la alimentación.
+
+Los recursos gráficos se encuentran en:
+
+```text
+static/
+└── images/
+    ├── vitaltrack_logo.png
+    └── vitaltrack_home_illustration.png
+```
 
 ## Endpoints de la API
 
-La documentación interactiva está en `/docs`.
+La documentación interactiva está disponible en `/docs`.
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | `/users/` | Crear usuario |
 | GET | `/users/` | Listar usuarios activos |
-| GET | `/users/{user_id}` | Consultar un usuario |
+| GET | `/users/{user_id}` | Consultar usuario |
 | GET | `/users/diabetes/{diabetes_type}` | Filtrar por tipo de diabetes |
 | PATCH | `/users/{user_id}` | Actualizar usuario |
 | DELETE | `/users/{user_id}` | Desactivar usuario |
 | POST | `/foods/` | Crear comida |
 | GET | `/foods/` | Listar comidas activas |
-| GET | `/foods/{user_id}` | Comidas de un usuario |
+| GET | `/foods/{user_id}` | Consultar comidas de un usuario |
 | PATCH | `/foods/{food_id}` | Actualizar comida |
 | DELETE | `/foods/{food_id}` | Desactivar comida |
 | POST | `/glucose/` | Crear medición |
 | GET | `/glucose/` | Listar mediciones activas |
-| GET | `/glucose/{user_id}` | Mediciones de un usuario |
+| GET | `/glucose/{user_id}` | Consultar mediciones de un usuario |
 | PATCH | `/glucose/{register_id}` | Actualizar medición |
 | DELETE | `/glucose/{register_id}` | Desactivar medición |
 
@@ -284,43 +237,73 @@ La documentación interactiva está en `/docs`.
 
 | Ruta | Función |
 |---|---|
-| `/` | Inicio con contadores |
-| `/users/`, `/users/new`, `/users/{id}`, `/users/{id}/edit` | Listado, alta, detalle y edición de usuarios |
-| `/foods/`, `/foods/new`, `/foods/{id}/edit` | Listado, alta y edición de comidas |
-| `/glucose/`, `/glucose/new`, `/glucose/{id}/edit` | Listado, alta y edición de mediciones |
+| `/` | Página principal con contadores |
+| `/users/` | Listado de usuarios |
+| `/users/new` | Registro de usuarios |
+| `/users/{id}` | Detalle de usuario |
+| `/users/{id}/edit` | Edición de usuario |
+| `/foods/` | Listado de comidas |
+| `/foods/new` | Registro de comidas |
+| `/foods/{id}/edit` | Edición de comidas |
+| `/glucose/` | Listado de mediciones |
+| `/glucose/new` | Registro de mediciones |
+| `/glucose/{id}/edit` | Edición de mediciones |
 | `/search` | Resultados del buscador |
 | `/dashboard` | Estadísticas y gráficas |
 
 ## Reglas de negocio y validaciones
 
-| Regla | Dónde se valida |
+| Regla | Validación |
 |---|---|
 | El número de documento no se repite entre usuarios | Servidor |
 | El correo debe tener formato válido | Navegador y servidor |
-| Carbohidratos entre 0 y 500 g | Navegador y servidor |
-| Glucosa mayor que 0 y máximo 1000 mg/dL | Navegador y servidor |
-| La comida y la medición pertenecen a un usuario existente y activo | Servidor |
-| Si una medición lleva comida, esta debe ser del mismo usuario | Servidor |
-| La glucosa se clasifica como baja (menos de 70), en rango (de 70 a 180) o alta (más de 180) | Servidor (referencia general, no médica) |
-| La foto es JPG, PNG o WEBP, es realmente una imagen y pesa menos de 5 MB | Navegador y servidor |
-| Eliminar desactiva el registro (borrado lógico) | Servidor |
+| Los carbohidratos deben ser mayores o iguales a cero | Servidor |
+| El formulario de comidas establece un máximo de 500 g | Navegador |
+| La glucosa debe ser mayor que 0 y no superar 1000 mg/dL | Navegador y servidor |
+| La comida y la medición deben pertenecer a un usuario existente y activo | Servidor |
+| Una comida asociada a una medición debe pertenecer al mismo usuario | Servidor |
+| La glucosa se clasifica como baja, en rango o alta según los límites configurados | Servidor |
+| Las fotografías deben cumplir los formatos y el tamaño permitido | Navegador y servidor |
+| Eliminar un registro lo desactiva mediante borrado lógico | Servidor |
+
+**Nota:** las clasificaciones de glucosa son referencias generales utilizadas por el sistema con fines académicos; no constituyen recomendaciones médicas.
 
 ## Instalación y ejecución local
 
-Requisitos: Python 3.10 o superior (desarrollado con Python 3.13).
+Requisitos: Python 3.10 o superior.
 
-1. Clonar el repositorio y crear el entorno virtual:
+### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/Fierro913/VitalTrack.git
 cd VitalTrack
+```
+
+### 2. Crear y activar el entorno virtual
+
+Windows:
+
+```bash
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-source .venv/bin/activate     # Linux o macOS
+.venv\Scripts\activate
+```
+
+Linux o macOS:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar dependencias
+
+```bash
 pip install -r requirements.txt
 ```
 
-2. Crear un archivo `.env` en la raíz (no se sube a GitHub):
+### 4. Configurar las variables de entorno
+
+Crear un archivo `.env` en la raíz del proyecto:
 
 ```env
 DATABASE_URL=postgresql://USUARIO:CONTRASEÑA@HOST/BASE_DE_DATOS?sslmode=require
@@ -330,38 +313,62 @@ SUPABASE_SERVICE_KEY=TU_CLAVE_SECRETA
 SUPABASE_BUCKET=vitaltrack-images
 ```
 
-Para desarrollar sin servicios externos, deja `DATABASE_URL` vacío (usa SQLite local) y pon `STORAGE_BACKEND=local`.
+El archivo `.env` contiene información privada y no debe subirse a GitHub.
 
-3. Ejecutar:
+### 5. Ejecutar la aplicación
 
 ```bash
 uvicorn main:app --reload
 ```
 
-La aplicación queda en `http://127.0.0.1:8000` y la documentación en `http://127.0.0.1:8000/docs`. Las tablas se crean automáticamente al iniciar.
+La aplicación estará disponible en:
+
+- Aplicación: http://127.0.0.1:8000
+- Documentación: http://127.0.0.1:8000/docs
+
+Las tablas se crean automáticamente al iniciar la aplicación.
 
 ## Despliegue
 
-La aplicación está desplegada como servicio web en Render, conectada a Neon (base de datos) y a Supabase Storage (fotos).
+VitalTrack está desplegado en Render y utiliza Neon como base de datos PostgreSQL y Supabase Storage para las fotografías.
+
+**URL pública:** https://vitaltrack-kal2.onrender.com
+
+**Configuración de Render:**
 
 | Configuración | Valor |
 |---|---|
-| Comando de instalación | `pip install -r requirements.txt` |
-| Comando de inicio | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
-| Variables de entorno | `DATABASE_URL`, `STORAGE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` |
+| Runtime | Python |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 
-Las variables de entorno se configuran en el panel de Render y nunca se suben al repositorio. El despliegue se actualiza desde el repositorio de GitHub.
+Variables de entorno configuradas en Render:
+
+- `DATABASE_URL`
+- `STORAGE_BACKEND`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_KEY`
+- `SUPABASE_BUCKET`
+
+El despliegue se actualiza desde el repositorio de GitHub. Las credenciales se configuran directamente en Render y no se incluyen en el repositorio.
 
 ## Datos de prueba
 
-El script `seed.py` carga usuarios, comidas y mediciones ficticias y coherentes:
+El proyecto cuenta con un script `seed.py` para cargar usuarios, comidas y mediciones ficticias.
+
+Para cargar los datos:
 
 ```bash
-python seed.py            # carga los datos
-python seed.py --reset    # borra las tablas y vuelve a cargar
+python seed.py
 ```
 
-`--reset` elimina todos los datos antes de volver a generarlos.
+Para reiniciar las tablas y volver a cargar los datos:
+
+```bash
+python seed.py --reset
+```
+
+**Importante:** el comando `--reset` elimina los datos existentes antes de volver a generar los datos de prueba. No debe ejecutarse en producción.
 
 ## Estructura del proyecto
 
@@ -390,12 +397,19 @@ VitalTrack/
 │   ├── glucose/
 │   ├── partial/
 │   ├── dashboard.html
-│   └── index.html
+│   ├── index.html
+│   └── base.html
 └── static/
     ├── css/
-    └── js/
+    ├── js/
+    └── images/
+        ├── vitaltrack_logo.png
+        └── vitaltrack_home_illustration.png
 ```
 
 ## Autor
 
-**Amir Santiago Ferro Moreno** · Proyecto Integrador de Desarrollo de Software · Universidad Católica de Colombia.
+**Amir Santiago Ferro Moreno**
+
+Proyecto Integrador de Desarrollo de Software  
+Universidad Católica de Colombia.
