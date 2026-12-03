@@ -23,7 +23,6 @@ def read_one_user_db(session: Session, user_id: int) -> User | None:
 
 
 def read_user_by_id_number_db(session: Session, id_number: str) -> User | None:
-    # Busca en todos los usuarios (activos e inactivos) porque id_number es único
     return session.exec(select(User).where(User.id_number == id_number)).first()
 
 
